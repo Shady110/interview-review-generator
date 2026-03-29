@@ -1,5 +1,10 @@
 'use client'
 
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import ToggleButton from '@mui/material/ToggleButton'
+import Button from '@mui/material/Button'
 import type { Recommendation } from '@/types'
 
 interface RecommendationPillsProps {
@@ -10,61 +15,88 @@ interface RecommendationPillsProps {
 const PILLS: {
   value: Exclude<Recommendation, null>
   label: string
-  activeClass: string
+  selectedColor: string
+  selectedBg: string
+  selectedHover: string
 }[] = [
   {
     value: 'strong_yes',
     label: 'Strong Yes',
-    activeClass: 'bg-emerald-600 text-white border-emerald-600',
+    selectedBg: '#15803d',
+    selectedColor: '#ffffff',
+    selectedHover: '#166534',
   },
   {
     value: 'yes',
     label: 'Yes',
-    activeClass: 'bg-emerald-400 text-white border-emerald-400',
+    selectedBg: '#22c55e',
+    selectedColor: '#ffffff',
+    selectedHover: '#16a34a',
   },
   {
     value: 'no',
     label: 'No',
-    activeClass: 'bg-red-400 text-white border-red-400',
+    selectedBg: '#f87171',
+    selectedColor: '#ffffff',
+    selectedHover: '#ef4444',
   },
   {
     value: 'strong_no',
     label: 'Strong No',
-    activeClass: 'bg-red-600 text-white border-red-600',
+    selectedBg: '#dc2626',
+    selectedColor: '#ffffff',
+    selectedHover: '#b91c1c',
   },
 ]
 
 export default function RecommendationPills({ value, onChange }: RecommendationPillsProps) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-gray-700">
-        Recommendation<span className="text-red-500 ml-0.5">*</span>
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {PILLS.map((pill) => (
-          <button
-            key={pill.value}
-            type="button"
-            onClick={() => onChange(value === pill.value ? null : pill.value)}
-            className={`px-4 py-1.5 text-sm rounded-full border font-medium ${
-              value === pill.value
-                ? pill.activeClass
-                : 'border-gray-300 text-gray-600 bg-white hover:border-gray-400 hover:text-gray-800'
-            }`}
-          >
-            {pill.label}
-          </button>
-        ))}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+      <Typography variant="body2" fontWeight={500}>
+        Recommendation <Typography component="span" color="error" variant="body2">*</Typography>
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+        <ToggleButtonGroup
+          exclusive
+          value={value}
+          onChange={(_, newValue) => {
+            if (newValue !== undefined) onChange(newValue)
+          }}
+          size="small"
+          sx={{ flexWrap: 'wrap', gap: 1, '& .MuiToggleButtonGroup-grouped': { borderRadius: '20px !important', border: '1px solid !important', mx: 0 } }}
+        >
+          {PILLS.map((pill) => (
+            <ToggleButton
+              key={pill.value}
+              value={pill.value}
+              sx={{
+                px: 2,
+                py: 0.5,
+                borderRadius: '20px',
+                '&.Mui-selected': {
+                  bgcolor: pill.selectedBg,
+                  color: pill.selectedColor,
+                  '&:hover': { bgcolor: pill.selectedHover },
+                },
+              }}
+            >
+              {pill.label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+
         {value !== null && (
-          <button
-            type="button"
+          <Button
+            size="small"
+            variant="text"
+            color="inherit"
             onClick={() => onChange(null)}
-            className="px-4 py-1.5 text-sm rounded-full border border-gray-200 text-gray-400 bg-white hover:border-gray-300 hover:text-gray-600"
+            sx={{ fontSize: '0.75rem', color: 'text.secondary', minWidth: 0, px: 1 }}
           >
             Clear
-          </button>
+          </Button>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   )
 }

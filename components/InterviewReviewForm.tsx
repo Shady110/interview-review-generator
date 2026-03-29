@@ -1,6 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import Box from '@mui/material/Box'
+import Paper from '@mui/material/Paper'
+import Typography from '@mui/material/Typography'
+import Divider from '@mui/material/Divider'
+import Button from '@mui/material/Button'
+
 import type { FormData, Recommendation, OutputTab } from '@/types'
 import { isFormValid, getInitialFormData } from '@/lib/helpers'
 import InputField from './form/InputField'
@@ -51,6 +57,20 @@ Interviewer: [Interviewer Name]
 *Verdict:* [Strong Yes / Yes / No / Strong No]
 *Next Step:* [Move forward / On hold / Reject]`
 
+const TWO_COL = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Typography
+      variant="overline"
+      color="text.secondary"
+      sx={{ display: 'block', mb: 2, letterSpacing: '0.1em', fontSize: '0.7rem' }}
+    >
+      {children}
+    </Typography>
+  )
+}
+
 export default function InterviewReviewForm() {
   const [formData, setFormData] = useState<FormData>(getInitialFormData())
   const [recommendation, setRecommendation] = useState<Recommendation>(null)
@@ -69,21 +89,23 @@ export default function InterviewReviewForm() {
   const formValid = isFormValid(formData, recommendation)
 
   return (
-    <div className="space-y-6">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Form Card */}
-      <div className="border border-gray-200 rounded-lg bg-white">
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-gray-900">Interview Details</h2>
-          <p className="text-sm text-gray-500 mt-0.5">Fill in the interview information below</p>
-        </div>
+      <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+        <Box sx={{ px: 3, py: 2.5, borderBottom: 1, borderColor: 'divider' }}>
+          <Typography variant="subtitle1" fontWeight={600}>
+            Interview Details
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Fill in the interview information below
+          </Typography>
+        </Box>
 
-        <div className="px-6 py-5 space-y-8">
-          {/* Section 1: Metadata */}
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">
-              Required
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Box sx={{ px: 3, py: 3, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {/* Required fields */}
+          <Box>
+            <SectionLabel>Required</SectionLabel>
+            <Box sx={TWO_COL}>
               <InputField
                 label="Candidate Name"
                 name="candidateName"
@@ -125,15 +147,15 @@ export default function InterviewReviewForm() {
                 onChange={updateField('date')}
                 readOnly
               />
-            </div>
-          </section>
+            </Box>
+          </Box>
 
-          {/* Section 1b: Optional metadata */}
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">
-              Optional
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Divider />
+
+          {/* Optional fields */}
+          <Box>
+            <SectionLabel>Optional</SectionLabel>
+            <Box sx={TWO_COL}>
               <InputField
                 label="Languages"
                 name="languages"
@@ -162,14 +184,14 @@ export default function InterviewReviewForm() {
                 onChange={updateField('salaryExpectation')}
                 placeholder="e.g. $80,000"
               />
-            </div>
-          </section>
+            </Box>
+          </Box>
 
-          {/* Section 2: Notes */}
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">
-              Interview Notes
-            </h3>
+          <Divider />
+
+          {/* Interview Notes */}
+          <Box>
+            <SectionLabel>Interview Notes</SectionLabel>
             <TextareaField
               label="Notes"
               name="notes"
@@ -178,14 +200,14 @@ export default function InterviewReviewForm() {
               placeholder="Key strengths, weaknesses, examples, red flags, communication..."
               rows={8}
             />
-          </section>
+          </Box>
 
-          {/* Section 3 & 4: Recommendation + Next Step */}
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">
-              Decision
-            </h3>
-            <div className="space-y-5">
+          <Divider />
+
+          {/* Decision */}
+          <Box>
+            <SectionLabel>Decision</SectionLabel>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <RecommendationPills value={recommendation} onChange={setRecommendation} />
               <SelectField
                 label="Next Step"
@@ -195,47 +217,65 @@ export default function InterviewReviewForm() {
                 options={NEXT_STEP_OPTIONS}
                 placeholder="Select next step..."
               />
-            </div>
-          </section>
-        </div>
+            </Box>
+          </Box>
+        </Box>
 
         {/* Generate Button */}
-        <div className="px-6 py-4 border-t border-gray-100">
-          <button
-            type="button"
+        <Box
+          sx={{
+            px: 3,
+            py: 2.5,
+            borderTop: 1,
+            borderColor: 'divider',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1,
+          }}
+        >
+          <Button
+            variant="contained"
+            fullWidth
             onClick={handleGenerate}
             disabled={!formValid}
-            className="w-full py-2.5 px-4 text-sm font-medium rounded-md text-white bg-gray-900 hover:bg-gray-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+            disableElevation
+            sx={{
+              py: 1.25,
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
+            }}
           >
             Generate Review
-          </button>
+          </Button>
           {!formValid && (
-            <p className="text-xs text-gray-400 text-center mt-2">
+            <Typography variant="caption" color="text.secondary" align="center">
               Fill in all required fields and select a recommendation to continue
-            </p>
+            </Typography>
           )}
-        </div>
-      </div>
+        </Box>
+      </Paper>
 
       {/* Output Section */}
       {isGenerated && (
-        <div className="border border-gray-200 rounded-lg bg-white">
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Generated Output</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+        <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+          <Box sx={{ px: 3, py: 2.5, borderBottom: 1, borderColor: 'divider' }}>
+            <Typography variant="subtitle1" fontWeight={600}>
+              Generated Output
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
               Review and copy the generated content below
-            </p>
-          </div>
-          <div className="p-6">
+            </Typography>
+          </Box>
+          <Box sx={{ px: 3, py: 3 }}>
             <OutputTabs
               activeTab={activeTab}
               onTabChange={setActiveTab}
               sbiContent={SBI_PLACEHOLDER}
               slackContent={SLACK_PLACEHOLDER}
             />
-          </div>
-        </div>
+          </Box>
+        </Paper>
       )}
-    </div>
+    </Box>
   )
 }

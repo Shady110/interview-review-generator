@@ -1,5 +1,10 @@
 'use client'
 
+import Box from '@mui/material/Box'
+import Tabs from '@mui/material/Tabs'
+import Tab from '@mui/material/Tab'
+import Paper from '@mui/material/Paper'
+import Typography from '@mui/material/Typography'
 import type { OutputTab } from '@/types'
 import CopyButton from './CopyButton'
 
@@ -24,31 +29,48 @@ export default function OutputTabs({
   const content = activeTab === 'sbi' ? sbiContent : slackContent
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
-      <div className="flex border-b border-gray-200 bg-gray-50">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => onTabChange(tab.id)}
-            className={`px-5 py-3 text-sm font-medium border-b-2 -mb-px ${
-              activeTab === tab.id
-                ? 'border-gray-800 text-gray-900 bg-white'
-                : 'border-transparent text-gray-500 hover:text-gray-700 bg-transparent'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <div className="p-4 bg-white">
-        <div className="flex justify-end mb-3">
+    <Box>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={activeTab}
+          onChange={(_, newValue: OutputTab) => onTabChange(newValue)}
+          textColor="inherit"
+          indicatorColor="primary"
+        >
+          {TABS.map((tab) => (
+            <Tab key={tab.id} value={tab.id} label={tab.label} />
+          ))}
+        </Tabs>
+      </Box>
+
+      <Box sx={{ pt: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
           <CopyButton text={content} />
-        </div>
-        <div className="overflow-y-auto max-h-80 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed font-mono border border-gray-100 rounded-md p-3 bg-gray-50">
-          {content}
-        </div>
-      </div>
-    </div>
+        </Box>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2,
+            maxHeight: 320,
+            overflowY: 'auto',
+            bgcolor: 'background.default',
+          }}
+        >
+          <Typography
+            variant="body2"
+            component="pre"
+            sx={{
+              fontFamily: 'monospace',
+              whiteSpace: 'pre-wrap',
+              lineHeight: 1.7,
+              m: 0,
+              color: 'text.primary',
+            }}
+          >
+            {content}
+          </Typography>
+        </Paper>
+      </Box>
+    </Box>
   )
 }

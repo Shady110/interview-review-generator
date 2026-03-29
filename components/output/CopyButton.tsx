@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import Button from '@mui/material/Button'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+import CheckIcon from '@mui/icons-material/Check'
 
 interface CopyButtonProps {
   text: string
@@ -16,12 +19,20 @@ export default function CopyButton({ text }: CopyButtonProps) {
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      size="small"
+      variant="outlined"
+      color="inherit"
+      startIcon={copied ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
       onClick={handleCopy}
-      className="text-xs px-3 py-1.5 border border-gray-300 rounded-md text-gray-600 bg-white hover:bg-gray-50 hover:border-gray-400 min-w-[72px]"
+      sx={{
+        fontSize: '0.75rem',
+        minWidth: 80,
+        color: 'text.secondary',
+        borderColor: 'divider',
+      }}
     >
       {copied ? 'Copied!' : 'Copy'}
-    </button>
+    </Button>
   )
 }
